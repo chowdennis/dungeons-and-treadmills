@@ -1,0 +1,6 @@
+# Creative direction (proposed)
+Warm cinematic fantasy, painterly landscapes, antique brass frames, deep blue slate, parchment typography, restrained magical glows. Avoid generic SaaS cards, excessive ornament, horror and gore. Original art only or licensed assets. Reference traditions: illuminated manuscripts, tabletop RPG character sheets, storybook fantasy. See gallery for original vector mockups. Production art and audio are not supplied.
+
+Use serif display headings (Georgia fallback) and system sans body. Tokens in design/design-tokens.json. Web: 16px body, 44px minimum targets, responsive 360px upward. TV: 1920×1080 design canvas, 5% safe margins, 32px body equivalent, 48–64px headings; native scalable typography. Focus: gold 4px outline, subtle scale, clear contrast, no color-only signals. Remote directional navigation, visible back action, confirmation for spending AP. Reduced motion, captions, no flashing, audio sliders. HP red with numeric labels; AP gold; XP violet. Portraits consistent silhouette and class icon. Dice animation 1–2 seconds, skippable. Background art must not obscure text.
+
+The four widescreen battle mockups apply to both browser and tvOS. Browser adapts the layout to smaller viewports while retaining all tactical controls and readable status information.
