@@ -1,0 +1,158 @@
+{
+  "Warrior": {
+    "hp": 120,
+    "abilities": [
+      {
+        "name": "Sword Strike",
+        "cost": 10,
+        "effect": "damage",
+        "power": 28,
+        "level": 1
+      },
+      {
+        "name": "Shield Wall",
+        "cost": 15,
+        "effect": "guard",
+        "power": 0.5,
+        "level": 1
+      },
+      {
+        "name": "Heroic Strike",
+        "cost": 25,
+        "effect": "damage",
+        "power": 75,
+        "level": 2
+      }
+    ]
+  },
+  "Mage": {
+    "hp": 80,
+    "abilities": [
+      {
+        "name": "Arcane Bolt",
+        "cost": 10,
+        "effect": "damage",
+        "power": 32,
+        "level": 1
+      },
+      {
+        "name": "Fireball",
+        "cost": 25,
+        "effect": "damage",
+        "power": 85,
+        "level": 1
+      },
+      {
+        "name": "Frost Ward",
+        "cost": 15,
+        "effect": "guard",
+        "power": 0.5,
+        "level": 2
+      }
+    ]
+  },
+  "Ranger": {
+    "hp": 95,
+    "abilities": [
+      {
+        "name": "Quick Shot",
+        "cost": 10,
+        "effect": "damage",
+        "power": 30,
+        "level": 1
+      },
+      {
+        "name": "Piercing Arrow",
+        "cost": 20,
+        "effect": "damage",
+        "power": 62,
+        "level": 1
+      },
+      {
+        "name": "Field Remedy",
+        "cost": 15,
+        "effect": "heal",
+        "power": 35,
+        "level": 2
+      }
+    ]
+  },
+  "Cleric": {
+    "hp": 100,
+    "abilities": [
+      {
+        "name": "Radiant Strike",
+        "cost": 10,
+        "effect": "damage",
+        "power": 25,
+        "level": 1
+      },
+      {
+        "name": "Healing Light",
+        "cost": 15,
+        "effect": "heal",
+        "power": 45,
+        "level": 1
+      },
+      {
+        "name": "Revive",
+        "cost": 25,
+        "effect": "revive",
+        "power": 30,
+        "level": 2
+      }
+    ]
+  },
+  "Rogue": {
+    "hp": 85,
+    "abilities": [
+      {
+        "name": "Dagger Strike",
+        "cost": 10,
+        "effect": "damage",
+        "power": 32,
+        "level": 1
+      },
+      {
+        "name": "Ambush",
+        "cost": 25,
+        "effect": "damage",
+        "power": 85,
+        "level": 1
+      },
+      {
+        "name": "Evasion",
+        "cost": 15,
+        "effect": "guard",
+        "power": 0.5,
+        "level": 2
+      }
+    ]
+  },
+  "Druid": {
+    "hp": 105,
+    "abilities": [
+      {
+        "name": "Thorn Lash",
+        "cost": 10,
+        "effect": "damage",
+        "power": 28,
+        "level": 1
+      },
+      {
+        "name": "Renewal",
+        "cost": 15,
+        "effect": "heal",
+        "power": 40,
+        "level": 1
+      },
+      {
+        "name": "Wild Surge",
+        "cost": 25,
+        "effect": "damage",
+        "power": 78,
+        "level": 2
+      }
+    ]
+  }
+}
