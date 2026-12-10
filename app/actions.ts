@@ -5,8 +5,8 @@ import { redirect } from 'next/navigation'
 import { maxPartySize, participationTiers } from '../lib/party'
 import { ancestries, classes, portraits } from '../lib/characters'
 import {
-  cookieName, createFamily, createSession, db, hash, passwordHash, passwordMatches,
-  profilesFor, session, setSessionCookie, token, torontoToday, transaction
+  cookieName, createFamily, createSession, database, hash, passwordHash, passwordMatches,
+  profilesFor, session, setSessionCookie, token, torontoToday, sessionSeconds
 } from '../lib/store'
 
 const dummyPassword = passwordHash('unused')
@@ -22,7 +22,7 @@ async function requireSession() {
 async function authorizedProfile(form: FormData, parentOnly = false) {
   const viewer = await requireSession()
   if (parentOnly && viewer.profile_id) redirect('/')
-  const profile = profilesFor(viewer).find(item => item.id === text(form, 'profile'))
+  const profile = (await profilesFor(viewer)).find(item => item.id === text(form, 'profile'))
   if (!profile) redirect('/')
   return profile
 }
@@ -41,9 +41,9 @@ export async function register(form: FormData) {
   }))
   if (members.some(member => !validName(member.name) ||
       !participationTiers.some(tier => tier.value === member.tier))) redirect('/?notice=setup')
-  const family = createFamily(name, email, password, members)
+  const family = await createFamily(name, email, password, members)
   if (!family) redirect('/?notice=account')
-  await setSessionCookie(createSession(family, null))
+  await setSessionCookie(await createSession(family, null))
   redirect('/')
 }
 
@@ -51,17 +51,18 @@ export async function signIn(form: FormData) {
   const email = text(form, 'email').toLowerCase()
   const password = String(form.get('password') ?? '')
   if (password.length > 128) redirect('/?notice=signin')
-  const family = db.prepare('SELECT id, password FROM families WHERE email = ?').get(email) as
-    { id: string; password: string } | undefined
+  const [family] = await database()<{ id: string; password: string }[]>`
+    SELECT id, password FROM guild.families WHERE email = ${email}
+  `
   if (!passwordMatches(password, family?.password ?? dummyPassword) || !family) redirect('/?notice=signin')
-  await setSessionCookie(createSession(family.id, null))
+  await setSessionCookie(await createSession(family.id, null))
   redirect('/')
 }
 
 export async function signOut() {
   const jar = await cookies()
   const value = jar.get(cookieName)?.value
-  if (value) db.prepare('DELETE FROM sessions WHERE token = ?').run(hash(value))
+  if (value) await database()`DELETE FROM guild.sessions WHERE token = ${hash(value)}`
   jar.delete(cookieName)
   redirect('/')
 }
@@ -74,42 +75,47 @@ export async function saveHero(form: FormData) {
   const portrait = text(form, 'portrait')
   if (!validName(hero) || !Object.hasOwn(classes, heroClass) ||
       !ancestries.includes(ancestry) || !portraits.includes(portrait)) redirect('/?notice=hero')
-  db.prepare('UPDATE profiles SET hero = ?, class = ?, ancestry = ?, portrait = ? WHERE id = ?')
-    .run(hero, heroClass, ancestry, portrait, profile.id)
+  await database()`
+    UPDATE guild.profiles SET hero = ${hero}, class = ${heroClass},
+      ancestry = ${ancestry}, portrait = ${portrait} WHERE id = ${profile.id}
+  `
   redirect('/?profile=' + profile.id + '&notice=hero-saved')
 }
 
 export async function issueInvite(form: FormData) {
   const profile = await authorizedProfile(form, true)
   const value = token()
-  transaction(() => {
-    db.prepare('DELETE FROM invites WHERE profile_id = ?').run(profile.id)
-    db.prepare('INSERT INTO invites VALUES (?, ?, ?)').run(hash(value), profile.id, Date.now() + 86400000)
-  })
+  await database()`
+    INSERT INTO guild.invites (token, profile_id, expires)
+    VALUES (${hash(value)}, ${profile.id}, ${Date.now() + 86400000})
+    ON CONFLICT (profile_id) DO UPDATE SET token = EXCLUDED.token, expires = EXCLUDED.expires
+  `
   redirect('/?profile=' + profile.id + '&invite=' + value)
 }
 
 export async function redeemInvite(form: FormData) {
   const value = text(form, 'invite')
-  const memberSession = transaction(() => {
-    const invite = db.prepare(`
-      SELECT profiles.id, profiles.family_id FROM invites JOIN profiles ON profiles.id = invites.profile_id
-      WHERE token = ? AND expires > ?
-    `).get(hash(value), Date.now()) as { id: string; family_id: string } | undefined
-    if (!invite) return null
-    db.prepare('DELETE FROM invites WHERE token = ?').run(hash(value))
-    return createSession(invite.family_id, invite.id)
-  })
-  if (!memberSession) redirect('/?notice=invite')
+  const memberSession = token()
+  const [created] = await database()`
+    WITH redeemed AS (
+      DELETE FROM guild.invites WHERE token = ${hash(value)} AND expires > ${Date.now()}
+      RETURNING profile_id
+    )
+    INSERT INTO guild.sessions (token, family_id, profile_id, expires)
+    SELECT ${hash(memberSession)}, profiles.family_id, profiles.id, ${Date.now() + sessionSeconds * 1000}
+    FROM redeemed JOIN guild.profiles ON profiles.id = redeemed.profile_id
+    RETURNING token
+  `
+  if (!created) redirect('/?notice=invite')
   await setSessionCookie(memberSession)
   redirect('/')
 }
 
 export async function revokeAccess(form: FormData) {
   const profile = await authorizedProfile(form, true)
-  transaction(() => {
-    db.prepare('DELETE FROM invites WHERE profile_id = ?').run(profile.id)
-    db.prepare('DELETE FROM sessions WHERE profile_id = ?').run(profile.id)
+  await database().begin(async sql => {
+    await sql`DELETE FROM guild.invites WHERE profile_id = ${profile.id}`
+    await sql`DELETE FROM guild.sessions WHERE profile_id = ${profile.id}`
   })
   redirect('/?profile=' + profile.id + '&notice=revoked')
 }
@@ -127,16 +133,19 @@ export async function logActivity(form: FormData) {
       !['km/h', 'mph'].includes(unit) || !/^[0-9a-f-]{36}$/.test(key) ||
       values.some(value => !value) || ![minutes, speed, incline].every(Number.isFinite) ||
       minutes <= 0 || speed < 0 || incline < 0) redirect('/?profile=' + profile.id + '&notice=activity')
-  db.prepare(`
-    INSERT INTO activities (id, profile_id, day, minutes, speed, unit, incline)
-    VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING
-  `).run(profile.id + ':' + key, profile.id, day, minutes, speed, unit, incline)
+  await database()`
+    INSERT INTO guild.activities (id, profile_id, day, minutes, speed, unit, incline)
+    VALUES (${profile.id + ':' + key}, ${profile.id}, ${day}, ${minutes}, ${speed}, ${unit}, ${incline})
+    ON CONFLICT (id) DO NOTHING
+  `
   redirect('/?profile=' + profile.id + '&notice=logged')
 }
 
 export async function approveActivity(form: FormData) {
   const profile = await authorizedProfile(form, true)
-  db.prepare('UPDATE activities SET approved = 1 WHERE id = ? AND profile_id = ?')
-    .run(text(form, 'activity'), profile.id)
+  await database()`
+    UPDATE guild.activities SET approved = true
+    WHERE id = ${text(form, 'activity')} AND profile_id = ${profile.id}
+  `
   redirect('/?profile=' + profile.id + '&notice=approved')
 }
