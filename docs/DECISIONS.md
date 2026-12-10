@@ -10,3 +10,11 @@ profile-scoped, one-time 24-hour invite and a revocable 30-day browser session.
 Treadmill entries are manual. The provisional weekly AP display awards base AP
 plus capped approved-day participation points. Adult range bonuses and Sunday
 snapshot persistence are pending.
+
+## Configurable party size
+
+The four-member family is the original playtest group. New guilds choose their
+party size during setup, with four preselected and an initial UI range of 1–16.
+Each slot has a participation category independent of its roster position.
+The range applies to onboarding. Combat balance by party size still needs design
+and playtesting.

@@ -2,6 +2,7 @@
 
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { maxPartySize, participationTiers } from '../lib/party'
 import { ancestries, classes, portraits } from '../lib/characters'
 import {
   cookieName, createFamily, createSession, db, hash, passwordHash, passwordMatches,
@@ -30,10 +31,17 @@ export async function register(form: FormData) {
   const name = text(form, 'family')
   const email = text(form, 'email').toLowerCase()
   const password = String(form.get('password') ?? '')
-  const names = ['adult1', 'adult2', 'younger', 'older'].map(field => text(form, field))
-  if (![name, ...names].every(validName) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      email.length > 254 || password.length < 12 || password.length > 128) redirect('/?notice=setup')
-  const family = createFamily(name, email, password, names)
+  const size = Number(text(form, 'size'))
+  if (!Number.isInteger(size) || size < 1 || size > maxPartySize || !validName(name) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+      password.length < 12 || password.length > 128) redirect('/?notice=setup')
+  const members = Array.from({ length: size }, (_, index) => ({
+    name: text(form, 'member-' + index),
+    tier: Number(text(form, 'tier-' + index) || NaN)
+  }))
+  if (members.some(member => !validName(member.name) ||
+      !participationTiers.some(tier => tier.value === member.tier))) redirect('/?notice=setup')
+  const family = createFamily(name, email, password, members)
   if (!family) redirect('/?notice=account')
   await setSessionCookie(createSession(family, null))
   redirect('/')

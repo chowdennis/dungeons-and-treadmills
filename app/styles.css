@@ -66,3 +66,12 @@ button:hover { background: var(--focus); }
   .dashboard { grid-template-columns: 1fr; gap: 0; }
   .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.member-fields {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.member-fields legend { padding: 0 0 .5rem; color: var(--gold); font-weight: 650; }

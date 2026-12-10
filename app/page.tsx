@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { headers } from 'next/headers'
 import Link from 'next/link'
+import FamilySetup from './family-setup'
 import { activitiesFor, profilesFor, session, torontoToday, weeklyAP } from '../lib/store'
 import { ancestries, classes, portraits } from '../lib/characters'
 import {
-  approveActivity, issueInvite, logActivity, register, revokeAccess, saveHero, signIn, signOut
+  approveActivity, issueInvite, logActivity, revokeAccess, saveHero, signIn, signOut
 } from './actions'
 
 const notices: Record<string, string> = {
-  setup: 'Check the family details and use a password of at least 12 characters.',
+  setup: 'Check the party size, member details, and parent account. Use a password of at least 12 characters.',
   account: 'An account already uses that email address.',
   signin: 'The email or password did not match.',
   invite: 'This invitation has expired or already been used. Ask your parent for a new one.',
@@ -24,22 +25,11 @@ function Access({ notice }: { notice?: string }) {
   return (
     <main className="auth">
       <h1>Dungeons &amp;<br />Treadmills</h1>
-      <p>Create your family guild and build four heroes for Sunday adventures.</p>
+      <p>Create your family guild and build your party for Sunday adventures.</p>
       {notice && <p role="status" className="notice">{notice}</p>}
       <section className="panel">
         <h2>Create a family</h2>
-        <form action={register} className="fields">
-          <label>Family name<input name="family" maxLength={48} required /></label>
-          <label>Parent email<input type="email" name="email" autoComplete="email" required /></label>
-          <label>Parent password<input type="password" name="password" minLength={12} maxLength={128} autoComplete="new-password" required /></label>
-          <div className="grid">
-            <label>First adult<input name="adult1" maxLength={48} required /></label>
-            <label>Second adult<input name="adult2" maxLength={48} required /></label>
-            <label>Younger child<input name="younger" maxLength={48} required /></label>
-            <label>Older child<input name="older" maxLength={48} required /></label>
-          </div>
-          <button>Create family</button>
-        </form>
+        <FamilySetup />
       </section>
       <section className="panel">
         <h2>Parent sign-in</h2>
@@ -86,14 +76,14 @@ export default async function Home({ searchParams }: {
       {parent && <nav aria-label="Family profiles" className="roster">
         {profiles.map(item => (
           <Link key={item.id} href={'/?profile=' + item.id} aria-current={item.id === profile.id ? 'page' : undefined}>
-            <strong>{item.name}</strong><span>{item.hero ?? 'Create hero'}</span>
+            <strong>{item.name}</strong><span>{item.hero ?? 'Create character'}</span>
           </Link>
         ))}
       </nav>}
 
       <div className="dashboard" key={profile.id}>
         <section className="panel">
-          <h2>{profile.hero ? 'Edit hero' : 'Create hero'}</h2>
+          <h2>{profile.hero ? 'Edit hero' : parent ? 'Create character ' + (profiles.indexOf(profile) + 1) : 'Create hero'}</h2>
           <p>{profile.name}</p>
           <form action={saveHero} className="fields">
             <input type="hidden" name="profile" value={profile.id} />

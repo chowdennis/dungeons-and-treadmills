@@ -67,14 +67,14 @@ export function transaction<T>(operation: () => T): T {
   }
 }
 
-export function createFamily(name: string, email: string, password: string, names: string[]) {
+export function createFamily(name: string, email: string, password: string, members: { name: string; tier: number }[]) {
   const familyId = randomUUID()
   const digest = passwordHash(password)
   return transaction(() => {
     if (db.prepare('SELECT id FROM families WHERE email = ?').get(email)) return null
     db.prepare('INSERT INTO families VALUES (?, ?, ?, ?)').run(familyId, name, email, digest)
     const insert = db.prepare('INSERT INTO profiles (id, family_id, name, tier) VALUES (?, ?, ?, ?)')
-    names.forEach((member, tier) => insert.run(randomUUID(), familyId, member, tier))
+    members.forEach(member => insert.run(randomUUID(), familyId, member.name, member.tier))
     return familyId
   })
 }
@@ -108,7 +108,7 @@ export async function session() {
 export function profilesFor(viewer: Session) {
   return db.prepare(`
     SELECT id, name, tier, hero, class, ancestry, portrait FROM profiles
-    WHERE family_id = ? AND (? IS NULL OR id = ?) ORDER BY tier
+    WHERE family_id = ? AND (? IS NULL OR id = ?) ORDER BY rowid
   `).all(viewer.family_id, viewer.profile_id, viewer.profile_id) as Profile[]
 }
 

@@ -1,9 +1,9 @@
 # Dungeons & Treadmills
 ## Master game design and implementation specification v0.2
-A private cooperative fantasy RPG for four family members, powered by weekday activity and played together on Sunday in a browser or on native Apple TV. Numeric rules, visual direction and stack are proposals; the requirements below are confirmed unless marked otherwise.
+A private cooperative fantasy RPG for families and small groups, powered by weekday activity and played together on Sunday in a browser or on native Apple TV. Numeric rules, visual direction and stack are proposals; the requirements below are confirmed unless marked otherwise.
 
 ## Confirmed product requirements
-- Four family members: two adults, ages 10 and 13 for children at initial setup. Parent-managed profiles.
+- Configurable party size with parent-managed profiles. The original playtest family has four members.
 - Monday–Saturday: log duration, average speed and average incline; accumulate individual AP. Sunday: prepare and fight together using finite AP. No free actions; exhausted players watch. Tactical turn-based combat with dice randomness; boss acts without announcing intentions. No ability combinations. Characters can become unconscious but never die permanently.
 - Defeat simply repeats the same quest next week. Victory advances campaign. XP and unlocked abilities persist; AP resets weekly. No inventory, equipment management, shops or crafting.
 - Younger child has most accessible bonuses; older child and adults have progressively more demanding reward criteria, without incentivizing children to increase exercise intensity or duration. Same AP ceiling for all is proposed.
@@ -31,4 +31,4 @@ A warm, cinematic storybook fantasy world, ancient gold, midnight blue, painterl
 Open [visual gallery](design/gallery.html) in a browser. Original SVG interface concepts are included; they are layout/style references, not finished game art.
 
 ## MVP completion
-Four profiles can create heroes, log activities, earn AP, play a complete battle on both the website and native tvOS, lose and retry or win and progress, and retain XP. Parent controls, secure access, persistence, recovery, dice animations, audio controls and fallback narration work. No real-world exercise is required to test the game. See test plan for gates.
+A family can set its party size, create heroes, log activities, earn AP, play a complete battle on both the website and native tvOS, lose and retry or win and progress, and retain XP. Parent controls, secure access, persistence, recovery, dice animations, audio controls and fallback narration work. No real-world exercise is required to test the game. See test plan for gates.
