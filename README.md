@@ -11,11 +11,10 @@ set the server-only `DATABASE_URL` in `.env.local`. Install dependencies with
 `npm ci`, run `npm run dev`, and open the URL printed by Next.js.
 
 For Vercel, use separate connection strings for Preview and Production.
-Supabase's transaction pooler works with prepared statements disabled in the
-For Supabase deployments, set `DATABASE_CA_CERT` to the database CA PEM
-from Supabase Database Settings so the app verifies the pooler's certificate.
-app. Grant the app's database login the `guild_runtime` role. Use synthetic
-family data on staging.
+The app disables prepared statements for Supabase's transaction pooler. Set
+`DATABASE_CA_CERT` to the database CA PEM from Supabase Database Settings
+so the app verifies the pooler's certificate. Grant the database login the
+`guild_runtime` role. Use synthetic family data on staging.
 
 A parent can choose a party size from 1 to 16, create member profiles, set up their heroes on a shared device, or
 generate a one-time link for each member. Redeeming a link grants access to
