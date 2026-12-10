@@ -8,7 +8,7 @@ Version 0.2: official name Dungeons & Treadmills; complete Sunday battles on bot
 Use Node.js 24. Install dependencies with `npm ci`, then run `npm run dev`
 and open the local URL printed by Next.js. Use fictional family data for demos.
 
-A parent can create four profiles, set up their heroes on a shared device, or
+A parent can choose a party size from 1 to 16, create member profiles, set up their heroes on a shared device, or
 generate a one-time link for each member. Redeeming a link grants access to
 that profile in the current browser. Open the invite in a separate browser
 profile when testing the parent and member experiences side by side.
@@ -18,6 +18,6 @@ to use a different database path. This store is for one running web instance.
 
 Run `npm run check` for type checking and `npm run build` for a production build.
 
-## Prototype screenshot
+## First prototype screenshot
 
 ![Dungeons & Treadmills family setup page](design/web-prototype.jpg)
