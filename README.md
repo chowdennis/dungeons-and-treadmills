@@ -12,6 +12,8 @@ set the server-only `DATABASE_URL` in `.env.local`. Install dependencies with
 
 For Vercel, use separate connection strings for Preview and Production.
 Supabase's transaction pooler works with prepared statements disabled in the
+For Supabase deployments, set `DATABASE_CA_CERT` to the database CA PEM
+from Supabase Database Settings so the app verifies the pooler's certificate.
 app. Grant the app's database login the `guild_runtime` role. Use synthetic
 family data on staging.
 
