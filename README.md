@@ -5,16 +5,24 @@ Version 0.2: official name Dungeons & Treadmills; complete Sunday battles on bot
 
 ## Run the web prototype
 
-Use Node.js 24. Install dependencies with `npm ci`, then run `npm run dev`
-and open the local URL printed by Next.js. Use fictional family data for demos.
+Use Node.js 24 and a PostgreSQL database. Apply the SQL in
+[supabase/migrations](supabase/migrations) using a database administrator, then
+set the server-only `DATABASE_URL` in `.env.local`. Install dependencies with
+`npm ci`, run `npm run dev`, and open the URL printed by Next.js.
+
+For Vercel, use separate connection strings for Preview and Production.
+The app disables prepared statements for Supabase's transaction pooler. Set
+`DATABASE_CA_CERT` to the database CA PEM from Supabase Database Settings
+so the app verifies the pooler's certificate. Grant the database login the
+`guild_runtime` role. Use synthetic family data on staging.
 
 A parent can choose a party size from 1 to 16, create member profiles, set up their heroes on a shared device, or
 generate a one-time link for each member. Redeeming a link grants access to
 that profile in the current browser. Open the invite in a separate browser
 profile when testing the parent and member experiences side by side.
 
-The prototype stores data in `data/family.sqlite`. Set `DUNGEONS_DB_PATH`
-to use a different database path. This store is for one running web instance.
+The earlier SQLite demo data stays in its local file. This release starts with
+a fresh PostgreSQL database.
 
 Run `npm run check` for type checking and `npm run build` for a production build.
 

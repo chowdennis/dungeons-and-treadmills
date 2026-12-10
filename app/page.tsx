@@ -51,12 +51,12 @@ export default async function Home({ searchParams }: {
     ? notices[query.notice] : undefined
   const viewer = await session()
   if (!viewer) return <Access notice={notice} />
-  const profiles = profilesFor(viewer)
+  const profiles = await profilesFor(viewer)
   const profile = profiles.find(item => item.id === query.profile) ?? profiles[0]
   if (!profile) return <main className="auth"><p>This profile is unavailable.</p><form action={signOut}><button>Sign out</button></form></main>
 
   const parent = viewer.profile_id === null
-  const activities = activitiesFor(profile.id)
+  const activities = await activitiesFor(profile.id)
   const day = torontoToday()
   const ap = weeklyAP(activities, profile.tier, day)
   const inviteToken = typeof query.invite === 'string' && /^[\w-]{43}$/.test(query.invite) ? query.invite : ''
