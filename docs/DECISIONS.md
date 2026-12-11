@@ -18,3 +18,11 @@ party size during setup, with four preselected and an initial UI range of 1–16
 Each slot has a participation category independent of its roster position.
 The range applies to onboarding. Combat balance by party size still needs design
 and playtesting.
+
+## First playable battle
+
+The lobby uses roster order and offers preparation before the first turn.
+The Goblin King has 105 HP per hero, preserving the proposed 420 HP at four
+heroes. Balance across party sizes is provisional. Practice has a separate
+weekly battle and uses a copy of current AP; Sunday starts use Toronto time.
+This encounter does not yet award XP or advance the campaign.

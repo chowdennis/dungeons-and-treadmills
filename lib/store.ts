@@ -108,15 +108,23 @@ export function torontoToday() {
     .format(new Date())
 }
 
-export function weeklyAP(activities: Activity[], tier: number, today: string) {
+export function weekStart(today: string) {
   const monday = new Date(today + 'T00:00:00Z')
   monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7)
-  const saturday = new Date(monday)
+  return monday.toISOString().slice(0, 10)
+}
+
+export function weeklyAP(activities: Activity[], tier: number, today: string) {
+  const first = weekStart(today)
+  const saturday = new Date(first + 'T00:00:00Z')
   saturday.setUTCDate(saturday.getUTCDate() + 5)
-  const first = monday.toISOString().slice(0, 10)
   const last = saturday.toISOString().slice(0, 10)
   const days = new Set(activities.filter(entry =>
     entry.approved && entry.day >= first && entry.day <= last
   ).map(entry => entry.day))
-  return 60 + Math.min(60, days.size * (tier === 2 ? 20 : 15))
+  return participationAP(days.size, tier)
+}
+
+export function participationAP(days: number, tier: number) {
+  return 60 + Math.min(60, days * (tier === 2 ? 20 : 15))
 }

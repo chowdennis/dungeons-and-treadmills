@@ -34,15 +34,15 @@ export async function register(form: FormData) {
   const size = Number(text(form, 'size'))
   if (!Number.isInteger(size) || size < 1 || size > maxPartySize || !validName(name) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
-      password.length < 12 || password.length > 128) redirect('/?notice=setup')
+      password.length < 12 || password.length > 128) redirect('/?notice=setup#create-family')
   const members = Array.from({ length: size }, (_, index) => ({
     name: text(form, 'member-' + index),
     tier: Number(text(form, 'tier-' + index) || NaN)
   }))
   if (members.some(member => !validName(member.name) ||
-      !participationTiers.some(tier => tier.value === member.tier))) redirect('/?notice=setup')
+      !participationTiers.some(tier => tier.value === member.tier))) redirect('/?notice=setup#create-family')
   const family = await createFamily(name, email, password, members)
-  if (!family) redirect('/?notice=account')
+  if (!family) redirect('/?notice=account#create-family')
   await setSessionCookie(await createSession(family, null))
   redirect('/')
 }
@@ -50,11 +50,11 @@ export async function register(form: FormData) {
 export async function signIn(form: FormData) {
   const email = text(form, 'email').toLowerCase()
   const password = String(form.get('password') ?? '')
-  if (password.length > 128) redirect('/?notice=signin')
+  if (password.length > 128) redirect('/?notice=signin#parent-sign-in')
   const [family] = await database()<{ id: string; password: string }[]>`
     SELECT id, password FROM guild.families WHERE email = ${email}
   `
-  if (!passwordMatches(password, family?.password ?? dummyPassword) || !family) redirect('/?notice=signin')
+  if (!passwordMatches(password, family?.password ?? dummyPassword) || !family) redirect('/?notice=signin#parent-sign-in')
   await setSessionCookie(await createSession(family.id, null))
   redirect('/')
 }
@@ -79,6 +79,9 @@ export async function saveHero(form: FormData) {
     UPDATE guild.profiles SET hero = ${hero}, class = ${heroClass},
       ancestry = ${ancestry}, portrait = ${portrait} WHERE id = ${profile.id}
   `
+  const council = form.get('council')
+  if (council === 'practice') redirect('/battle?practice=1')
+  if (council === 'sunday') redirect('/battle')
   redirect('/?profile=' + profile.id + '&notice=hero-saved')
 }
 
