@@ -72,6 +72,7 @@ export default async function Home({ searchParams }: {
         <form action={signOut}><button className="secondary compact">Sign out</button></form>
       </header>
       <h1>{viewer.name}</h1>
+      <p><Link href="/battle">Sunday battle</Link></p>
       {notice && <p role="status" className="notice">{notice}</p>}
       {parent && <nav aria-label="Family profiles" className="roster">
         {profiles.map(item => (
