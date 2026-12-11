@@ -16,8 +16,12 @@ export default function FamilySetup() {
         </select>
       </label>
       <label>Family name<input name="family" maxLength={48} required /></label>
-      <label>Parent email<input type="email" name="email" autoComplete="email" required /></label>
-      <label>Parent password<input type="password" name="password" minLength={12} maxLength={128} autoComplete="new-password" required /></label>
+      <label>Parent email<input type="email" name="email" autoComplete="section-signup username" required /></label>
+      <label>Parent password
+        <input type="password" name="password" minLength={12} maxLength={128}
+          autoComplete="section-signup new-password" aria-describedby="signup-password-hint" required />
+        <small id="signup-password-hint">Use 12–128 characters.</small>
+      </label>
       <fieldset className="member-fields">
         <legend>Party members</legend>
         {Array.from({ length: size }, (_, index) => (

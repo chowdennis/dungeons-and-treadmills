@@ -9,9 +9,9 @@ import {
 } from './actions'
 
 const notices: Record<string, string> = {
-  setup: 'Check the party size, member details, and parent account. Use a password of at least 12 characters.',
+  setup: 'Family setup wasn’t saved. Enter a family name, every member’s name, a valid parent email, and a password of 12–128 characters.',
   account: 'An account already uses that email address.',
-  signin: 'The email or password did not match.',
+  signin: 'We couldn’t sign you in. Use the email and password you entered when you created your family on staging.',
   invite: 'This invitation has expired or already been used. Ask your parent for a new one.',
   hero: 'Check your hero name and choices.',
   'hero-saved': 'Hero saved.',
@@ -21,21 +21,27 @@ const notices: Record<string, string> = {
   revoked: 'Invites and member sessions for this profile were revoked.'
 }
 
-function Access({ notice }: { notice?: string }) {
+function Access({ notice, formNotice }: { notice?: string; formNotice?: string }) {
+  const setupNotice = formNotice === 'setup' || formNotice === 'account'
+  const signInNotice = formNotice === 'signin'
   return (
     <main className="auth">
       <h1>Dungeons &amp;<br />Treadmills</h1>
       <p>Create your family guild and build your party for Sunday adventures.</p>
-      {notice && <p role="status" className="notice">{notice}</p>}
-      <section className="panel">
+      {notice && !setupNotice && !signInNotice && <p role="status" className="notice">{notice}</p>}
+      <section className="panel" id="create-family">
         <h2>Create a family</h2>
+        <p>New here? Fill out this form, including a name for each party member. Creating your family signs you in automatically.</p>
+        {setupNotice && <p role="alert" className="notice">{notice}{formNotice === 'account' && <> <a href="#parent-sign-in">Go to parent sign-in</a>.</>}</p>}
         <FamilySetup />
       </section>
-      <section className="panel">
+      <section className="panel" id="parent-sign-in">
         <h2>Parent sign-in</h2>
+        <p>Returning to a family you already created? Sign in here.</p>
+        {signInNotice && <p role="alert" className="notice">{notice} <a href="#create-family">Create a family</a> if this is your first time.</p>}
         <form action={signIn} className="fields">
-          <label>Email<input type="email" name="email" autoComplete="email" required /></label>
-          <label>Password<input type="password" name="password" autoComplete="current-password" required /></label>
+          <label>Email<input type="email" name="email" autoComplete="section-signin username" required /></label>
+          <label>Password<input type="password" name="password" autoComplete="section-signin current-password" required /></label>
           <button className="secondary">Sign in</button>
         </form>
       </section>
@@ -50,7 +56,7 @@ export default async function Home({ searchParams }: {
   const notice = typeof query.notice === 'string' && Object.hasOwn(notices, query.notice)
     ? notices[query.notice] : undefined
   const viewer = await session()
-  if (!viewer) return <Access notice={notice} />
+  if (!viewer) return <Access notice={notice} formNotice={typeof query.notice === 'string' ? query.notice : undefined} />
   const profiles = await profilesFor(viewer)
   const profile = profiles.find(item => item.id === query.profile) ?? profiles[0]
   if (!profile) return <main className="auth"><p>This profile is unavailable.</p><form action={signOut}><button>Sign out</button></form></main>
