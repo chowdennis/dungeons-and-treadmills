@@ -30,7 +30,17 @@ export default async function Arena({ searchParams }: {
         <p>The Goblin King holds the gate to the Ember Crown.</p>
         {parent && <>
           <p>{practice === '1' ? 'Practice uses the current AP balances and keeps its own battle.' : 'Sunday battles open on Sunday in Toronto.'}</p>
-          {lobby && !lobby.complete && <p>Create a hero for each party member to begin.</p>}
+          {lobby && !lobby.complete && <>
+            <h3>{lobby.roster.length} of {lobby.roster.length + lobby.missing.length} heroes ready</h3>
+            <p>Finish these heroes to unlock the encounter.</p>
+            <ul className="battle-roster">
+              {lobby.missing.map(member => <li key={member.id}>
+                <Link href={'/?profile=' + member.id + '&council=' + (practice === '1' ? 'practice' : 'sunday') + '#hero-builder'}>
+                  Create hero for {member.name}
+                </Link>
+              </li>)}
+            </ul>
+          </>}
           {lobby?.complete && <form action={startEncounter} className="fields">
             <input type="hidden" name="practice" value={String(practice === '1')} />
             <fieldset className="member-fields">
@@ -44,9 +54,9 @@ export default async function Arena({ searchParams }: {
                 </li>)}
               </ol>
             </fieldset>
-            <button disabled={practice !== '1' && !isSunday(today)}>Start encounter</button>
+            <button disabled={practice !== '1' && !isSunday(today)}>{practice === '1' ? 'Start practice encounter' : 'Start Sunday encounter'}</button>
           </form>}
-          <p><Link href={practice === '1' ? '/battle' : '/battle?practice=1'}>{practice === '1' ? 'Sunday battle' : 'Practice encounter'}</Link></p>
+          <p><Link href={practice === '1' ? '/battle' : '/battle?practice=1'}>{practice === '1' ? 'Sunday battle' : 'Play practice any day'}</Link></p>
         </>}
         {!parent && <p>Ask the parent to start this week’s encounter.</p>}
       </section>}

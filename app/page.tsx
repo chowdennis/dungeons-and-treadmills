@@ -50,7 +50,7 @@ function Access({ notice, formNotice }: { notice?: string; formNotice?: string }
 }
 
 export default async function Home({ searchParams }: {
-  searchParams: Promise<{ profile?: string; notice?: string; invite?: string }>
+  searchParams: Promise<{ profile?: string; notice?: string; invite?: string; council?: string }>
 }) {
   const query = await searchParams
   const notice = typeof query.notice === 'string' && Object.hasOwn(notices, query.notice)
@@ -78,7 +78,7 @@ export default async function Home({ searchParams }: {
         <form action={signOut}><button className="secondary compact">Sign out</button></form>
       </header>
       <h1>{viewer.name}</h1>
-      <p><Link href="/battle">Sunday battle</Link></p>
+      <p><Link href={query.council === 'practice' ? '/battle?practice=1' : '/battle'}>{query.council === 'practice' ? 'Return to practice lobby' : query.council === 'sunday' ? 'Return to War Council' : 'Sunday battle'}</Link></p>
       {notice && <p role="status" className="notice">{notice}</p>}
       {parent && <nav aria-label="Family profiles" className="roster">
         {profiles.map(item => (
@@ -89,10 +89,12 @@ export default async function Home({ searchParams }: {
       </nav>}
 
       <div className="dashboard" key={profile.id}>
-        <section className="panel">
+        <section className="panel" id="hero-builder">
           <h2>{profile.hero ? 'Edit hero' : parent ? 'Create character ' + (profiles.indexOf(profile) + 1) : 'Create hero'}</h2>
           <p>{profile.name}</p>
           <form action={saveHero} className="fields">
+            {(query.council === 'practice' || query.council === 'sunday') &&
+              <input type="hidden" name="council" value={query.council} />}
             <input type="hidden" name="profile" value={profile.id} />
             <label>Hero name<input name="hero" defaultValue={profile.hero ?? ''} maxLength={48} required /></label>
             <label>Class<select name="class" defaultValue={profile.class ?? 'Warrior'}>

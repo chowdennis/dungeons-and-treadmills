@@ -13,23 +13,27 @@ export function isSunday(today: string) {
 export async function battleRoster(viewer: Session, today: string) {
   const week = weekStart(today)
   const profiles = await database()<{
-    id: string; hero: string | null; class: string | null; tier: number; days: number
+    id: string; name: string; hero: string | null; class: string | null; tier: number; days: number
   }[]>`
-    SELECT p.id, p.hero, p.class, p.tier, count(DISTINCT a.day)::int AS days
+    SELECT p.id, p.name, p.hero, p.class, p.tier, count(DISTINCT a.day)::int AS days
     FROM guild.profiles p LEFT JOIN guild.activities a
       ON a.profile_id = p.id AND a.approved AND a.day BETWEEN ${week}::date AND ${week}::date + 5
     WHERE p.family_id = ${viewer.family_id}
     GROUP BY p.id ORDER BY p.position
   `
   const roster: Pick<Hero, 'id' | 'name' | 'class' | 'ap'>[] = []
+  const missing: { id: string; name: string }[] = []
   for (const profile of profiles) {
-    if (!profile.hero || !profile.class || !Object.hasOwn(classes, profile.class)) continue
+    if (!profile.hero || !profile.class || !Object.hasOwn(classes, profile.class)) {
+      missing.push({ id: profile.id, name: profile.name })
+      continue
+    }
     roster.push({
       id: profile.id, name: profile.hero, class: profile.class as Hero['class'],
       ap: participationAP(profile.days, profile.tier)
     })
   }
-  return { roster, complete: roster.length > 0 && roster.length === profiles.length }
+  return { roster, missing, complete: roster.length > 0 && missing.length === 0 }
 }
 
 export async function getBattle(family: string, practice: boolean, id?: string) {

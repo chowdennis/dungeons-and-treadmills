@@ -79,6 +79,9 @@ export async function saveHero(form: FormData) {
     UPDATE guild.profiles SET hero = ${hero}, class = ${heroClass},
       ancestry = ${ancestry}, portrait = ${portrait} WHERE id = ${profile.id}
   `
+  const council = form.get('council')
+  if (council === 'practice') redirect('/battle?practice=1')
+  if (council === 'sunday') redirect('/battle')
   redirect('/?profile=' + profile.id + '&notice=hero-saved')
 }
 
